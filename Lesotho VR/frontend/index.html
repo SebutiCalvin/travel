@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Lesotho VR – Ultimate Gaming Experience</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aframe-particle-system-component@1.1.3/dist/aframe-particle-system-component.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
+</head>
+<body>
+    <!-- Gaming UI overlay – same as before -->
+    <div id="crosshair">
+        <div class="crosshair-dot"></div>
+        <div class="crosshair-line top"></div>
+        <div class="crosshair-line bottom"></div>
+        <div class="crosshair-line left"></div>
+        <div class="crosshair-line right"></div>
+    </div>
+    <div class="status-bar">
+        <div class="status-item">❤️ HEALTH<div class="status-fill" id="healthFill"></div></div>
+        <div class="status-item">⚡ STAMINA<div class="status-fill" id="staminaFill"></div></div>
+    </div>
+    <div class="panel mission-panel">
+        <div class="panel-title">📜 CURRENT MISSION</div>
+        <div class="mission-text" id="missionText">Collect all 3 legendary treasures of Lesotho</div>
+    </div>
+    <div id="ui-container">
+        <div class="panel minimap-panel"><div class="panel-title">🗺️ RADAR</div><canvas id="minimapCanvas" width="150" height="150"></canvas></div>
+        <div class="panel time-panel"><div class="panel-title">⏳ TIME TRAVEL</div><div class="slider-row"><span>🏛️ 1850</span><input type="range" id="timeSlider" min="0" max="100" value="0"><span>🌆 2024</span></div><div class="year-badge" id="yearLabel">2024</div><button id="voiceTimeBtn" class="btn voice-btn">🎤 SPEAK YEAR</button></div>
+        <div class="panel weather-panel"><div class="panel-title">🌦️ DYNAMIC WEATHER</div><select id="weatherSelect"><option value="sunny">☀️ SUNNY</option><option value="rain">🌧️ RAIN</option><option value="snow">❄️ SNOW</option><option value="mist">🌫️ MIST</option></select><div id="weatherTemp">~22°C</div></div>
+        <div class="panel treasure-panel"><div class="panel-title">🏆 TREASURE HUNT</div><div id="scoreDisplay">Score: 0</div><div id="treasureList"></div><button id="resetTreasureBtn" class="btn">⟳ RESET GAME</button></div>
+        <div class="panel ai-panel"><div class="panel-title">🗣️ TALK TO KING MOSHOESHOE</div><textarea id="userQuestion" rows="2" placeholder="Ask about Lesotho history..."></textarea><button id="askBtn" class="btn">ASK</button><div id="aiResponse"></div></div>
+        <div class="panel ghost-panel"><div class="panel-title">👻 GHOST TOURS</div><button id="startRecordBtn" class="btn">🔴 START RECORDING</button><button id="stopRecordBtn" class="btn" disabled>⏹️ STOP & SAVE</button><select id="tourSelect"></select><button id="playTourBtn" class="btn">▶️ FOLLOW GHOST</button></div>
+        <button id="buildModeBtn" class="floating-btn build-btn">🛠️ BUILD MODE</button>
+        <button id="arSelfieBtn" class="floating-btn selfie-btn">📸 AR SELFIE</button>
+    </div>
+
+    <a-scene id="vrScene" background="color: #0a1030" vr-mode-ui="enabled: true" renderer="antialias: true" fog="type: exponential; color: #0a1030; density: 0.008">
+        <a-sky id="dynamicSky" color="#0a1030"></a-sky>
+        <a-light id="sunLight" type="directional" intensity="1.2" position="10 15 5" cast-shadow="true"></a-light>
+        <a-light id="ambientLight" type="ambient" intensity="0.5"></a-light>
+        
+        <!-- Time Travel Landmark (two overlapping cubes for blend) -->
+        <a-entity id="timeTravelObject" position="0 0 -8" scale="2 2 2">
+            <a-box id="modernBox" color="#8B5A2B" width="1.6" height="2.2" depth="1.6" opacity="1"></a-box>
+            <a-box id="historicalBox" color="#C19A6B" width="1.6" height="2.2" depth="1.6" opacity="0"></a-box>
+        </a-entity>
+
+        <!-- AI Character (simple robot using primitives) -->
+        <a-entity id="aiCharacter" position="2.5 0 -6" scale="0.8 0.8 0.8">
+            <a-box color="#3498db" width="0.6" height="0.6" depth="0.6"></a-box>
+            <a-sphere color="#f1c40f" radius="0.25" position="0 0.5 0"></a-sphere>
+            <a-cylinder color="#2c3e50" radius="0.2" height="0.8" position="0 -0.6 0"></a-cylinder>
+            <a-entity id="speechBubble" text="value: ; color: black; background: white; align: center; width: 2.5" position="0 1.2 0" visible="false"></a-entity>
+        </a-entity>
+
+        <a-entity id="treasureGroup"></a-entity>
+
+        <a-entity id="fireflies" particle-system="preset: star; particleCount: 150; color: #ffaa44; size: 0.08; velocity: 0 0.02 0" position="0 1 -5"></a-entity>
+        <a-entity id="weatherParticles" particle-system="preset: snow; particleCount: 0"></a-entity>
+        <a-entity id="ghostAvatar" visible="false" material="transparent: true; opacity: 0.6; color: cyan" geometry="primitive: sphere; radius: 0.4"></a-entity>
+        <a-plane rotation="-90 0 0" width="80" height="80" color="#4a6a3f" material="roughness: 0.9" position="0 -1.2 0" receive-shadow="true"></a-plane>
+        <a-entity id="rig" position="0 1.6 3">
+            <a-camera id="camera" wasd-controls look-controls>
+                <a-cursor id="cursor" material="color: white" raycaster="objects: .treasure"></a-cursor>
+            </a-camera>
+        </a-entity>
+    </a-scene>
+
+    <script src="js/analytics.js"></script>
+    <script src="js/dayNightCycle.js"></script>
+    <script src="js/minimap.js"></script>
+    <script src="js/handInteractions.js"></script>
+    <script src="js/weatherSystem.js"></script>
+    <script src="js/treasureHunt.js"></script>
+    <script src="js/timeTravel.js"></script>
+    <script src="js/aiGuide.js"></script>
+    <script src="js/ghostTours.js"></script>
+    <script src="js/voiceCommands.js"></script>
+    <script src="js/worldBuilder.js"></script>
+    <script src="js/arSelfie.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

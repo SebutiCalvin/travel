@@ -1,0 +1,31 @@
+{
+  "name": "lesotho-vr-backend",
+  "version": "1.0.0",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.525.0",
+    "@aws-sdk/lib-dynamodb": "^3.525.0",
+    "openai": "^4.20.0"
+  }
+}
+{
+  "Resources": {
+    "LesothoUsersTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "TableName": "LesothoUsers",
+        "AttributeDefinitions": [{ "AttributeName": "userId", "AttributeType": "S" }],
+        "KeySchema": [{ "AttributeName": "userId", "KeyType": "HASH" }],
+        "BillingMode": "PAY_PER_REQUEST"
+      }
+    },
+    "LesothoAnalyticsTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "TableName": "LesothoAnalytics",
+        "AttributeDefinitions": [{ "AttributeName": "sessionId", "AttributeType": "S" }],
+        "KeySchema": [{ "AttributeName": "sessionId", "KeyType": "HASH" }],
+        "BillingMode": "PAY_PER_REQUEST"
+      }
+    }
+  }
+}
